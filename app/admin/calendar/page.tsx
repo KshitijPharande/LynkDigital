@@ -29,6 +29,14 @@ function CalendarContent() {
     end: endOfMonth(currentDate)
   });
 
+  // Pad the start of the days array with nulls for days before the first of the month
+  const firstDayOfMonth = startOfMonth(currentDate);
+  const startDayOfWeek = firstDayOfMonth.getDay(); // 0=Sunday, 1=Monday, etc.
+  const paddedDays = [
+    ...Array(startDayOfWeek).fill(null),
+    ...days
+  ];
+
   const getTasksForDate = (date: Date) => {
     return tasks.filter(task => isSameDay(new Date(task.date), date));
   };
@@ -112,7 +120,10 @@ function CalendarContent() {
                   {day}
                 </div>
               ))}
-              {days.map((day, dayIdx) => {
+              {paddedDays.map((day, dayIdx) => {
+                if (!day) {
+                  return <div key={dayIdx} />; // empty cell for padding
+                }
                 const status = getDateStatus(day);
                 const isCurrentMonth = isSameMonth(day, currentDate);
                 const isCurrentDay = isToday(day);
